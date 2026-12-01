@@ -1,0 +1,7 @@
+file,title,journal,year,url,type
+case01_stroke_fall.txt,運用目標設定協助一位獨居長者腦中風後預防跌倒之護理經驗,示範護理雜誌（虛構）,2025,,case
+case02_stroke_dysphagia.txt,照護一位腦中風合併吞嚥困難病人重新由口進食之護理經驗,示範護理雜誌（虛構）,2025,,case
+case03_dm_foot.txt,協助一位糖尿病足病人面臨膝下截肢抉擇之護理經驗,示範護理雜誌（虛構）,2025,,case
+case04_cancer_hopelessness.txt,運用生命回顧照護一位胰臟癌末期病人無望感之護理經驗,示範護理雜誌（虛構）,2025,,case
+case05_icu_weaning.txt,協助一位慢性阻塞性肺病急性惡化病人脫離呼吸器之加護經驗,示範護理雜誌（虛構）,2025,,case
+case06_ebn_fall_exercise.txt,運動介入能否降低中風後長者跌倒：實證文獻探討,示範護理雜誌（虛構）,2025,,ebn
