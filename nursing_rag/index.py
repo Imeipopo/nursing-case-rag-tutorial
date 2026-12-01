@@ -69,6 +69,10 @@ def build(folder: Path, out: Path = DATA_DIR, do_embed: bool = True) -> None:
         np.save(out / "vectors.npy", vec.astype(np.float16))
         print(f"向量完成 {vec.shape}，{time.time() - t0:.0f} 秒")
 
+    from .search import load_bm25
+    load_bm25(out, chunks)
+    print("關鍵字索引已存成 bm25.npz")
+
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()

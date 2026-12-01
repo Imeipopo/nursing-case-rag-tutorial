@@ -48,8 +48,40 @@ class Hit:
         return f"{tag}{self.title}（{src}）{self.url}\n    …{self.snippet[:120]}…"
 
 
+def build_bm25(chunks: list[dict]) -> dict[str, np.ndarray]:
+    """建倒排索引：每個兩字詞出現在哪些段、出現幾次。"""
+    toks = [grams(c["text"]) for c in chunks]
+    post = defaultdict(list)
+    for ci, t in enumerate(toks):
+        for g, f in Counter(t).items():
+            post[g].append((ci, f))
+    vocab = sorted(post)
+    offsets = np.zeros(len(vocab) + 1, dtype=np.int64)
+    np.cumsum([len(post[g]) for g in vocab], out=offsets[1:])
+    flat = [x for g in vocab for x in post[g]]
+    # 詞表存成一整串 UTF-8（numpy 的字串陣列會照最長的詞補滿，檔案會大 50 倍）
+    return {"vocab": np.frombuffer("\n".join(vocab).encode(), dtype=np.uint8), "offsets": offsets,
+            "ids": np.array([x[0] for x in flat], dtype=np.int32),
+            "fs": np.array([min(x[1], 255) for x in flat], dtype=np.uint8),
+            "lens": np.array([len(t) for t in toks], dtype=np.float32)}
+
+
+def load_bm25(data_dir: Path, chunks: list[dict]) -> dict[str, np.ndarray]:
+    """關鍵字索引每次重建很慢（1,380 篇約 11 秒），所以存成 bm25.npz（第 4 章）。
+    chunks.json 比它新、或段數不符，就自動重建。"""
+    path = data_dir / "bm25.npz"
+    if path.exists() and path.stat().st_mtime >= (data_dir / "chunks.json").stat().st_mtime:
+        data = dict(np.load(path))
+        if len(data["lens"]) == len(chunks):
+            return data
+    data = build_bm25(chunks)
+    np.savez(path, **data)
+    return data
+
+
 class Index:
     def __init__(self, data_dir: Path = DATA_DIR):
+        self.data_dir = data_dir
         self.docs = {d["id"]: d for d in json.loads((data_dir / "docs.json").read_text())}
         self.chunks = json.loads((data_dir / "chunks.json").read_text())
         self.vectors = np.load(data_dir / "vectors.npy").astype(np.float32)
@@ -60,22 +92,18 @@ class Index:
 
     @cached_property
     def _bm25(self):
-        toks = [grams(c["text"]) for c in self.chunks]
-        lens = np.array([len(t) for t in toks], dtype=np.float32)
-        post = defaultdict(list)
-        for ci, t in enumerate(toks):
-            for g, f in Counter(t).items():
-                post[g].append((ci, f))
-        post = {g: tuple(map(np.array, zip(*v))) for g, v in post.items()}
-        return post, 1.2 * (.25 + .75 * lens / lens.mean())
+        d = load_bm25(self.data_dir, self.chunks)
+        where = {g: i for i, g in enumerate(d["vocab"].tobytes().decode().split("\n"))}
+        return d, where, 1.2 * (.25 + .75 * d["lens"] / d["lens"].mean())
 
     def keyword_scores(self, query: str) -> np.ndarray:
-        post, norm = self._bm25
+        d, where, norm = self._bm25
         n = len(self.chunks)
         out = np.zeros(n, dtype=np.float32)
         for g in set(grams(query)):
-            if g in post:
-                ids, fs = post[g]
+            if g in where:
+                a, b = d["offsets"][where[g]], d["offsets"][where[g] + 1]
+                ids, fs = d["ids"][a:b], d["fs"][a:b].astype(np.float32)
                 idf = math.log(1 + (n - len(ids) + .5) / (len(ids) + .5))
                 out[ids] += idf * fs * 2.2 / (fs + norm[ids])
         return out
