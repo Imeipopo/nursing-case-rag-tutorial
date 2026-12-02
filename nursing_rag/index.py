@@ -2,6 +2,7 @@
 
 資料夾裡可以放一個 metadata.csv（欄位：file,title,journal,year,url,type），
 沒有的話，題目取檔案第一行，其他欄位留空。type 填 ebn 代表實證文章，歸納寫法時會排除。
+另外可以加 keywords（用 ; 分隔）、abstract 兩欄：有填的那篇會多一段「題目＋關鍵詞＋摘要」（第 9 章）。
 
 用法：
     python -m nursing_rag.index examples/cases
@@ -20,7 +21,7 @@ import numpy as np
 
 from .config import CHUNK, DATA_DIR, OVERLAP
 from .embedding import embed
-from .text import chunk, read_any, split_body_refs
+from .text import chunk_sections, fix_compat, has_ocr, read_any, split_body_refs
 
 SUFFIXES = {".pdf", ".txt", ".md", ".docx"}
 
@@ -33,6 +34,18 @@ def load_metadata(folder: Path) -> dict[str, dict]:
         return {row["file"]: row for row in csv.DictReader(f)}
 
 
+def meta_text(title: str, keywords: str | None, abstract: str | None) -> str | None:
+    """題目＋關鍵詞＋摘要合成一段。兩個選填欄位都沒填就不建（只有題目的一段沒實測過有沒有幫助）。"""
+    if not keywords and not abstract:
+        return None
+    parts = [f"題目：{title}"]
+    if keywords:
+        parts.append(f"關鍵詞：{keywords.replace(';', '、')}")
+    if abstract:
+        parts.append(f"摘要：{fix_compat(abstract)}")
+    return "\n".join(parts)
+
+
 def build(folder: Path, out: Path = DATA_DIR, do_embed: bool = True) -> None:
     meta = load_metadata(folder)
     files = sorted(p for p in folder.iterdir() if p.suffix.lower() in SUFFIXES)
@@ -41,9 +54,10 @@ def build(folder: Path, out: Path = DATA_DIR, do_embed: bool = True) -> None:
 
     docs, chunks = [], []
     for doc_id, path in enumerate(files):
-        body, refs = split_body_refs(read_any(path))
+        body, refs = split_body_refs(read_any(path, out / "ocr"))
         if len(body) < 300:
-            print(f"略過（抽不到文字，可能是掃描檔）：{path.name}")
+            hint = "" if has_ocr() else "；Mac 可以先 pip install ocrmac，重建索引時會自動 OCR（第 2 章）"
+            print(f"略過（抽不到文字，可能是掃描檔{hint}）：{path.name}")
             continue
         m = meta.get(path.name, {})
         first_line = next((ln.strip() for ln in body.splitlines() if ln.strip()), path.stem)
@@ -55,8 +69,11 @@ def build(folder: Path, out: Path = DATA_DIR, do_embed: bool = True) -> None:
             "head": body[:800],          # 開頭（通常含摘要），歸納寫法時會用到
             "refs": refs,
         })
-        for i, piece in enumerate(chunk(body, CHUNK, OVERLAP)):
-            chunks.append({"doc": doc_id, "i": i, "text": piece})
+        meta_chunk = meta_text(docs[-1]["title"], m.get("keywords"), m.get("abstract"))
+        if meta_chunk:
+            chunks.append({"doc": doc_id, "i": -1, "section": "題目摘要", "text": meta_chunk})
+        for i, c in enumerate(chunk_sections(body, CHUNK, OVERLAP)):
+            chunks.append({"doc": doc_id, "i": i, **c})
 
     out.mkdir(parents=True, exist_ok=True)
     (out / "docs.json").write_text(json.dumps(docs, ensure_ascii=False))

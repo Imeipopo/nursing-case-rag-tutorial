@@ -12,7 +12,8 @@
 ## 操作習慣
 
 - 建索引先用 `--no-embed` 抽樣檢查文字，再算向量（會花錢）
-- 改了讀檔、模型或權重，就重跑 `python -m nursing_rag.evaluate`，比較前後分數
+- 改了讀檔、模型或權重，就重跑 `python -m nursing_rag.evaluate`，比較前後分數；要看改寫問題或 reranker 的效果，用 `--no-rewrite`、`--no-rerank` 分開考（第 9 章）
+- 逐段評語（`nursing_rag.review`）標「疑似代寫，已隱藏」的評語，不要自己把內容補回去給使用者
 - AI 歸納結果裡標「未驗證」的點，要明確告訴使用者不可採信
 - 金鑰只從環境變數 `OPENROUTER_API_KEY` 讀，不寫進任何檔案
 - 測試：`pytest -q`

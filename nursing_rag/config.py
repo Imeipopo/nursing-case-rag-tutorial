@@ -15,6 +15,12 @@ CHUNK, OVERLAP = 500, 100   # 每段 500 字，前後重疊 100 字
 KEYWORD_WEIGHT = 0.3        # 混合搜尋時關鍵字的權重（第 4 章）
 QUERY_INSTRUCT = "Instruct: 根據護理相關問題，從護理個案報告中找出相關段落\nQuery: "
 
+# 第 9 章：搜尋時先請小模型把口語問句改寫成專業用語，再用 reranker 把前 20 篇重新排序。
+# 設成空字串就關掉，例如 export NURSING_RAG_RERANK_MODEL=""
+REWRITE_MODEL = os.environ.get("NURSING_RAG_REWRITE_MODEL", "anthropic/claude-haiku-5.5")
+RERANK_MODEL = os.environ.get("NURSING_RAG_RERANK_MODEL", "voyageai/rerank-3")
+RERANK_POOL = 20
+
 OPENROUTER_URL = "https://openrouter.ai/api/v1"
 
 

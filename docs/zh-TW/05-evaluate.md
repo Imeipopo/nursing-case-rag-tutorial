@@ -23,7 +23,10 @@ case03_dm_foot.txt	醫病共享決策協助截肢抉擇衝突
 
 ```bash
 python -m nursing_rag.evaluate examples/queries.tsv
+python -m nursing_rag.evaluate examples/queries.tsv --no-rewrite --no-rerank   # 只考第 4 章的基本盤
 ```
+
+預設會連第 9 章的「改寫問題」和「reranker」一起考。想知道某一步有沒有幫助，就分別加上 `--no-rewrite`、`--no-rerank` 各考一次來比。
 
 ## 5.3 別用「現成標籤」當考題
 
@@ -45,6 +48,9 @@ python -m nursing_rag.evaluate examples/queries.tsv
 - 換了 PDF 讀法（第 2 章）
 - 換了模型或維度（第 3 章）
 - 調了權重（第 4 章）
+- 開關改寫問題、reranker，或換了切段方式（第 9 章）
+
+> 出考題的方式也要小心「洩題」：作者這份考卷是看摘要出的，後來把摘要放進資料庫，分數就虛胖了。第 9 章講作者怎麼再出一份「只看內文」的考卷來對照。
 
 作者處理「相容漢字」後重考，第 1 名從 63.0% 變 64.0%；去掉封面頁後變 62.0%。這種 1～2% 的變動在 200 題裡屬於誤差，要看的是**有沒有大幅變差**。
 

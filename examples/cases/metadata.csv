@@ -1,7 +1,7 @@
-file,title,journal,year,url,type
-case01_stroke_fall.txt,運用目標設定協助一位獨居長者腦中風後預防跌倒之護理經驗,示範護理雜誌（虛構）,2025,,case
-case02_stroke_dysphagia.txt,照護一位腦中風合併吞嚥困難病人重新由口進食之護理經驗,示範護理雜誌（虛構）,2025,,case
-case03_dm_foot.txt,協助一位糖尿病足病人面臨膝下截肢抉擇之護理經驗,示範護理雜誌（虛構）,2025,,case
-case04_cancer_hopelessness.txt,運用生命回顧照護一位胰臟癌末期病人無望感之護理經驗,示範護理雜誌（虛構）,2025,,case
-case05_icu_weaning.txt,協助一位慢性阻塞性肺病急性惡化病人脫離呼吸器之加護經驗,示範護理雜誌（虛構）,2025,,case
-case06_ebn_fall_exercise.txt,運動介入能否降低中風後長者跌倒：實證文獻探討,示範護理雜誌（虛構）,2025,,ebn
+file,title,journal,year,url,type,keywords
+case01_stroke_fall.txt,運用目標設定協助一位獨居長者腦中風後預防跌倒之護理經驗,示範護理雜誌（虛構）,2025,,case,腦中風;跌倒;目標設定;獨居長者
+case02_stroke_dysphagia.txt,照護一位腦中風合併吞嚥困難病人重新由口進食之護理經驗,示範護理雜誌（虛構）,2025,,case,腦中風;吞嚥困難;吞嚥訓練;鼻胃管
+case03_dm_foot.txt,協助一位糖尿病足病人面臨膝下截肢抉擇之護理經驗,示範護理雜誌（虛構）,2025,,case,糖尿病足;截肢;決策衝突;醫病共享決策
+case04_cancer_hopelessness.txt,運用生命回顧照護一位胰臟癌末期病人無望感之護理經驗,示範護理雜誌（虛構）,2025,,case,胰臟癌;無望感;生命回顧;安寧療護
+case05_icu_weaning.txt,協助一位慢性阻塞性肺病急性惡化病人脫離呼吸器之加護經驗,示範護理雜誌（虛構）,2025,,case,慢性阻塞性肺病;呼吸器脫離;加護護理
+case06_ebn_fall_exercise.txt,運動介入能否降低中風後長者跌倒：實證文獻探討,示範護理雜誌（虛構）,2025,,ebn,中風;跌倒;運動介入;實證護理

@@ -7,7 +7,8 @@
 1. **搜尋相似個案**：打「獨居老人中風後晚上上廁所差點跌倒」也找得到寫「高危險性跌倒」的那篇
 2. **統計常用文獻**：同主題的個案，大家最常引用哪幾篇
 3. **歸納寫法**：AI 整理「這類個案通常用什麼評估架構、確立哪些問題、做哪些措施」，**每一點都附原文出處，並由程式逐字核對**
-4. **送審前自我檢查**：和已刊登文章的重複度、題材相近度、九段結構、摘要字數、收案兩年、機構名稱、內文引用和參考資料是否一致
+4. **送審前自我檢查**：和已刊登文章的重複度、題材相近度、九段結構、摘要字數、收案兩年、機構名稱、內文引用和參考資料是否一致、近期中英文獻比例
+5. **逐段評語**：對照評分表每一項，告訴你「有寫到／部分／沒寫到」和缺什麼；評語裡若出現不是你草稿原文的句子，程式會整條擋下
 
 > **這套工具不代寫。** 台灣護理學會規定個案報告不得抄襲他人護理過程、不得由他人代寫，違反者取消資格、通知機構主管、三年內不得送審。工具只給方向和檢查，內容必須來自你親自照護的個案。
 
@@ -23,7 +24,8 @@
 | [5](docs/zh-TW/05-evaluate.md) | 怎麼知道準不準：自己出考題 |
 | [6](docs/zh-TW/06-references.md) | 參考文獻統計：為什麼不能用 DOI 合併 |
 | [7](docs/zh-TW/07-writing-patterns.md) | AI 歸納寫法：逼 AI 附出處，再用程式核對 |
-| [8](docs/zh-TW/08-pre-submission-checks.md) | 送審前檢查：重複度、題材、格式 |
+| [8](docs/zh-TW/08-pre-submission-checks.md) | 送審前檢查：重複度、題材、格式、文獻年份 |
+| [9](docs/zh-TW/09-optimization.md) | 讓搜尋更準（reranker、改寫問題）與逐段評語：兩份考卷、哪些改法有用、哪些是假象 |
 
 英文版預留在 [docs/en](docs/en/)，尚未翻譯。
 
@@ -41,6 +43,7 @@ python -m nursing_rag.index examples/cases                  # 建索引（約 5 
 python -m nursing_rag.search "中風後喝水會嗆到"              # 搜尋
 python -m nursing_rag.writing "腦中風病人跌倒預防"           # AI 歸納寫法
 python -m nursing_rag.checks examples/drafts/draft_bad.txt  # 送審前檢查（故意埋錯的草稿）
+python -m nursing_rag.review examples/drafts/draft_bad.txt  # 逐段評語（只說缺什麼，不代寫）
 ```
 
 `examples/` 裡的個案報告、草稿和參考文獻**全部是虛構的**，期刊名都標了「示範」，只用來練習。
@@ -51,10 +54,10 @@ python -m nursing_rag.checks examples/drafts/draft_bad.txt  # 送審前檢查（
 
 ## 測試環境
 
-macOS（Apple Silicon）、Python 3.12、poppler（pdftotext）、OpenRouter API。Windows 沒有測過。
+macOS（Apple Silicon）、Python 3.12、poppler（pdftotext）、OpenRouter API。Windows 沒有測過。掃描檔 OCR 要另外 `pip install ocrmac`（只有 Mac 能用，選裝）。
 
 ```bash
-pytest -q        # 沒設金鑰時跑 5 個離線測試；設了金鑰會多跑 4 個（花費約 0.001 美元）
+pytest -q        # 沒設金鑰時跑 22 個離線測試；設了金鑰會多跑 6 個（花費約 0.07 美元，大部分是逐段評語）
 ```
 
 ## 授權

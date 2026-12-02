@@ -1,4 +1,4 @@
-"""N3 個案報告送審前的三種檢查：重複度、題材稀有度、結構與格式。
+"""N3 個案報告送審前的四種檢查：重複度、題材稀有度、結構與格式、參考文獻年份。
 
 依據：台灣護理學會個案報告審查評分表（n3_rubric.json）與送審作業細則。
 這些是「送審前自我檢查」，不是預測會不會通過；通過與否由審查委員依整篇護理過程判斷。
@@ -327,6 +327,42 @@ def structure_check(draft: Draft, today: date, deadline: date | None = None) -> 
     return out
 
 
+# ---------- 4. 參考文獻年份 ----------
+
+# 作者用 1,139 篇已刊登個案（參考文獻 ≥5 筆）量「刊登年 5 年內」的文獻比例：
+#   10% 分位 0.29、25% 分位 0.44、中位 0.60（第 8 章）。這是已刊登個案的分布，不是學會規定。
+RECENT_YEARS = 5
+RECENT_MIN_SHARE = 0.44     # 低於四分之三的已刊登個案
+
+
+def recency_check(refs_text: str, year: int) -> Finding:
+    """評分表「文獻查證內容中含近期之中、英文獻」（4 分）：5 年內的比例、有沒有中文和英文。"""
+    years, zh, en = [], 0, 0
+    for r in split_refs(refs_text):
+        y = re.search(r"(?:19|20)\d{2}", r)
+        if not y:
+            continue
+        years.append(int(y.group(0)))
+        if re.match(r"[一-鿿]", r):
+            zh += 1
+        else:
+            en += 1
+    recent = sum(year - y <= RECENT_YEARS for y in years)
+    detail = []
+    if years and recent / len(years) < RECENT_MIN_SHARE:
+        detail.append(f"{RECENT_YEARS} 年內文獻不到 {RECENT_MIN_SHARE:.0%}（已刊登個案中位數約 60%）")
+    if not zh:
+        detail.append("沒有中文文獻")
+    if not en:
+        detail.append("沒有英文文獻")
+    old = sorted(y for y in years if year - y > 10)
+    if old:
+        detail.append(f"超過 10 年的有 {len(old)} 筆（{', '.join(map(str, old[:8]))}），經典文獻可保留，其餘可找新版")
+    msg = f"參考資料 {len(years)} 筆：{RECENT_YEARS} 年內 {recent}/{len(years)}、中文 {zh}、英文 {en}"
+    ok = bool(years) and recent / len(years) >= RECENT_MIN_SHARE and zh > 0 and en > 0
+    return Finding("文獻年份", ok, msg, "文獻查證", detail)
+
+
 def run_all(path: Path, deadline: date | None = None, today: date | None = None) -> list[Finding]:
     today = today or date.today()
     draft = load_draft(path)
@@ -335,7 +371,11 @@ def run_all(path: Path, deadline: date | None = None, today: date | None = None)
     body = body_without_refs(draft.paragraphs, found)
     dup, _ = duplicate_check(body, idx)
     topic = section_text(draft.paragraphs, found, "摘要") or body[:500]
-    return [dup, rarity_check(topic, idx, today)] + structure_check(draft, today, deadline)
+    out = [dup, rarity_check(topic, idx, today)] + structure_check(draft, today, deadline)
+    refs_text = section_text(draft.paragraphs, found, "參考資料")
+    if refs_text:
+        out.append(recency_check(refs_text, today.year))
+    return out
 
 
 if __name__ == "__main__":

@@ -45,12 +45,14 @@ def _join(lines: list[str]) -> str:
 
 def split_refs(raw: str) -> list[str]:
     entries: list[list[str]] = []
-    for ln in (l.strip() for l in raw.splitlines()):
-        if not ln:
-            continue
+    lines = [l.strip() for l in raw.splitlines() if l.strip()]
+    for k, ln in enumerate(lines):
         if STOP.search(ln):
             break
-        starts = bool(EN_START.match(ln) or ZH_START.match(ln) or ZH_AUTHOR_LINE.match(ln))
+        # 機構當作者時名稱自成一行，年份在下一行開頭（如「財團法人…中心」＋「（2016）．…」）
+        org_line = bool(re.fullmatch(r"[\u4e00-\u9fff]{4,30}", ln)) and k + 1 < len(lines) \
+            and bool(re.match(YEAR, lines[k + 1]))
+        starts = bool(EN_START.match(ln) or ZH_START.match(ln) or ZH_AUTHOR_LINE.match(ln) or org_line)
         if starts and (not entries or re.search(YEAR, _join(entries[-1]))):
             # 作者名被換行切開時，名字的前一兩個字會留在上一行結尾（如「…。蔡」＋「源（2012）」）
             tail = re.search(r"(?<=[。.])\s*([\u4e00-\u9fff]{1,3})$", entries[-1][-1]) if entries else None
