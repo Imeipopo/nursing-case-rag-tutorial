@@ -4,3 +4,6 @@ __pycache__/
 rag-data/
 .DS_Store
 .env
+cloud/wrangler.toml
+cloud/.wrangler/
+cloud/.dev.vars

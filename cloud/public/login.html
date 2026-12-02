@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>try { document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem("color-scheme") ?? "light dark"; } catch {}</script>
+<title>登入｜個案寫作助手</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="login-wrap">
+  <form class="login-card" id="f" method="post" action="/api/login">
+    <div class="brand"><div class="brand-mark"></div>個案寫作助手</div>
+    <h1>登入</h1>
+    <p class="sub">這個網站只給擁有者使用</p>
+    <div class="field">
+      <label for="username">帳號</label>
+      <input id="username" name="username" autocomplete="username" spellcheck="false" autocorrect="off" autocapitalize="none" enterkeyhint="next" required>
+    </div>
+    <div class="field">
+      <label for="current-password">密碼</label>
+      <input id="current-password" name="password" type="password" autocomplete="current-password" enterkeyhint="done" required>
+    </div>
+    <label class="show-pass"><input type="checkbox" id="show">顯示密碼</label>
+    <button class="btn primary">登入</button>
+    <p class="form-error" id="msg" role="alert"></p>
+  </form>
+</div>
+<script>
+document.getElementById("show").onchange = (e) => { document.getElementById("current-password").type = e.target.checked ? "text" : "password"; };
+document.getElementById("f").onsubmit = async (e) => {
+  e.preventDefault();
+  const fd = new FormData(e.target), btn = e.target.querySelector("button");
+  btn.disabled = true;
+  try {
+    const r = await fetch("/api/login", { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ user: fd.get("username"), pass: fd.get("password") }) });
+    if (r.ok) { location.href = "/"; return; }
+    document.getElementById("msg").textContent = (await r.json()).error;
+  } catch { document.getElementById("msg").textContent = "連不上伺服器，請稍後再試"; }
+  btn.disabled = false;
+};
+</script>
+</body>
+</html>

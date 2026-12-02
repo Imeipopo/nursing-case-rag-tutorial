@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>try { document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem("color-scheme") ?? "light dark"; } catch {}</script>
+<title>護理個案搜尋</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/style.css">
+<script src="/docx.js" defer></script>
+<script src="/app.js" defer></script>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark"></div><span>個案寫作助手</span></div>
+    <nav class="nav" aria-label="功能">
+      <a href="#search" data-page="search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span>搜尋<span class="nav-label-long">個案</span></span></a>
+      <a href="#writing" data-page="writing"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13h10M4 10.5 11 3.5l1.5 1.5-7 7H4z"/></svg><span>寫法<span class="nav-label-long">建議</span></span></a>
+      <a href="#check" data-page="check"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8.5 6.5 12 13 4.5"/></svg><span>送審<span class="nav-label-long">檢查</span></span></a>
+    </nav>
+    <div class="sidebar-foot">
+      <button class="icon-btn theme-toggle" type="button" title="切換深淺色">
+        <span class="to-light"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1"/></svg><span class="visually-hidden">切換成淺色</span></span>
+        <span class="to-dark"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13.5 9.5A5.5 5.5 0 1 1 6.5 2.5a4.5 4.5 0 0 0 7 7z"/></svg><span class="visually-hidden">切換成深色</span></span>
+      </button>
+      <button class="icon-btn" id="logout" type="button" title="登出"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2.5H3.5v11H6M10 5l3 3-3 3M13 8H6"/></svg><span class="visually-hidden">登出</span></button>
+    </div>
+  </aside>
+
+  <main>
+    <header class="page-head"><span class="crumb">個案寫作助手 /</span><h1 id="page-title">搜尋個案</h1></header>
+
+    <section class="content" data-page="search">
+      <form class="search-box" id="search-form" role="search">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>
+        <label for="q" class="visually-hidden">搜尋</label>
+        <input id="q" name="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="例如：獨居長者中風後走路不穩，很怕跌倒" required>
+        <button class="btn primary" id="search-btn">搜尋</button>
+      </form>
+      <div class="options">
+        <label class="chip"><input type="checkbox" id="opt-rewrite" checked>改寫成專業用語</label>
+        <label class="chip"><input type="checkbox" id="opt-rerank" checked>精排前 20 篇</label>
+        <span class="hint">口語問法建議兩個都開；一次約 4 秒</span>
+      </div>
+      <div id="search-out"></div>
+    </section>
+
+    <section class="content" data-page="writing" hidden>
+      <form class="search-box" id="writing-form">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13h10M4 10.5 11 3.5l1.5 1.5-7 7H4z"/></svg>
+        <label for="topic" class="visually-hidden">主題</label>
+        <input id="topic" name="topic" type="text" enterkeyhint="go" autocomplete="off" placeholder="你的個案主題，例如：中風病人跌倒預防" required>
+        <button class="btn primary" id="writing-btn">歸納寫法</button>
+      </form>
+      <div class="options"><span class="hint">讀最相似的 8 篇已刊登個案，歸納大家怎麼寫；只給方向、不代寫。約 1 分鐘、每次約 4 元台幣</span></div>
+      <div id="writing-out"></div>
+    </section>
+
+    <section class="content" data-page="check" hidden>
+      <label class="dropzone" id="dropzone">
+        <input type="file" id="draft-file" accept=".docx,.txt,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+        <span><b>選擇草稿檔</b>或拖曳到這裡</span>
+        <span class="hint">Word（.docx）或純文字（.txt）</span>
+        <span class="file-name" id="file-name"></span>
+      </label>
+      <details class="paste">
+        <summary>沒有檔案？直接貼上全文</summary>
+        <label for="draft-text" class="visually-hidden">草稿全文</label>
+        <textarea id="draft-text" rows="10" placeholder="貼上草稿全文（每個段落標題，例如「前言」「護理評估」要獨立一行）"></textarea>
+      </details>
+      <p class="privacy">草稿會傳到 Cloudflare 做檢查，「逐段評語」還會送到 OpenRouter 給模型讀。送出前請先刪掉病人姓名、病歷號、床號、醫院與單位名稱。</p>
+      <div class="actions">
+        <button class="btn primary" id="check-btn" type="button">送審檢查</button>
+        <button class="btn" id="review-btn" type="button">逐段評語</button>
+        <span class="hint">檢查約 10 秒；評語約 1～2 分鐘、每次約 4 元台幣</span>
+      </div>
+      <div id="check-out"></div>
+      <div id="review-out"></div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

@@ -26,6 +26,7 @@
 | [7](docs/zh-TW/07-writing-patterns.md) | AI 歸納寫法：逼 AI 附出處，再用程式核對 |
 | [8](docs/zh-TW/08-pre-submission-checks.md) | 送審前檢查：重複度、題材、格式、文獻年份 |
 | [9](docs/zh-TW/09-optimization.md) | 讓搜尋更準（reranker、改寫問題）與逐段評語：兩份考卷、哪些改法有用、哪些是假象 |
+| [10](docs/zh-TW/10-cloud.md) | 搬上雲端：Cloudflare 個人網頁版（帳號密碼鎖住、手機也能用）、近似分數的坑、規則怎麼確認搬得一模一樣 |
 
 英文版預留在 [docs/en](docs/en/)，尚未翻譯。
 
