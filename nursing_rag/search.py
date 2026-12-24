@@ -161,6 +161,15 @@ class Index:
                rewrite: str | None = REWRITE_MODEL, rerank_model: str | None = RERANK_MODEL,
                pool: int = RERANK_POOL) -> list[Hit]:
         """rewrite／rerank_model 給 None 或空字串就不做那一步（第 9 章）。"""
+        query = query.strip()
+        if not query:
+            raise ValueError("請先輸入搜尋內容")
+        if top <= 0 or not len(self.chunks):
+            return []
+        if types and not any(doc["type"] in types for doc in self.docs.values()):
+            return []
+        if rerank_model and pool <= 0:
+            raise ValueError("reranker 的候選數 pool 必須大於 0")
         if rewrite:
             query = query + "\n" + rewrite_query(query, rewrite)   # 原句也留著，改寫跑偏時還有原句撐著
         vs = self.vector_scores(query)
@@ -173,7 +182,7 @@ class Index:
                 fused[int(self.doc_ids[i])] += weight / (RRF_K + pos + 1)
         ranked = [d for d in sorted(fused, key=lambda k: fused[k], reverse=True)
                   if not types or self.docs[d]["type"] in types]
-        if rerank_model:
+        if ranked and rerank_model:
             # 給 reranker 看的：題目＋向量最像的一段＋關鍵字最像的一段（兩段不同時）
             cands, texts = ranked[:pool], []
             for d in cands:
@@ -199,11 +208,16 @@ if __name__ == "__main__":
     ap.add_argument("--no-rewrite", action="store_true", help="不改寫問題（少約 1.5 秒）")
     ap.add_argument("--no-rerank", action="store_true", help="不精排（少約 1 秒）")
     a = ap.parse_args()
-    query = a.query
-    if REWRITE_MODEL and not a.no_rewrite:
+    query = a.query.strip()
+    if not query:
+        ap.error("請先輸入搜尋內容")
+    if a.top <= 0:
+        ap.error("--top 必須大於 0")
+    idx = Index()
+    if idx.chunks and REWRITE_MODEL and not a.no_rewrite:
         better = rewrite_query(query)
         print(f"改寫成：{better}\n（模型有時會加油添醋，例如多出原句沒有的分期；覺得跑偏就加 --no-rewrite）\n")
         query += "\n" + better
-    hits = Index().search(query, a.top, rewrite=None, rerank_model=None if a.no_rerank else RERANK_MODEL)
+    hits = idx.search(query, a.top, rewrite=None, rerank_model=None if a.no_rerank else RERANK_MODEL)
     for n, h in enumerate(hits, 1):
         print(f"{n}. {h}")

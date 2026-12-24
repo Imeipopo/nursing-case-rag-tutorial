@@ -57,3 +57,19 @@ python -m nursing_rag.evaluate examples/queries.tsv --no-rewrite --no-rerank   #
 ## 5.6 貼給 Claude Code 的指令
 
 > 請幫我替資料庫裡隨機 20 篇各出兩題考題（一題專業、一題口語，口語題不要用題目裡的字），存成 my_queries.tsv，然後跑 evaluate，把沒排第一的題目逐題解釋原因。
+
+## 空結果、考題格式與保存比較結果
+
+考題必須是 UTF-8 TSV，每行「正解檔名、Tab、問題」。可以有空白行、以 `#` 開頭的註解，也可讀取含 BOM 的 UTF-8。空題庫、缺欄位或找不到正解檔名時，評測會先提示錯誤，不先呼叫搜尋模型。
+
+搜尋沒有結果的題目算未命中，仍留在分母，也會列入錯題；不會因為刪去這些題目而讓成績變好。除了 Hit@1、Hit@5，評測會顯示 MRR：正解第一名得 1、第二名得 1/2，找不到得 0，最後對全部題目取平均。
+
+可以輸出 JSON，將設定與結果留在自己的工作目錄比較：
+
+```bash
+python -m nursing_rag.evaluate examples/queries.tsv --no-rewrite --no-rerank --json
+```
+
+`--no-rewrite --no-rerank` 只停用改寫與重排；查詢向量仍可能連外計算，並非全程離線。程式庫自己的離線回歸測試使用假索引，不呼叫付費服務；GitHub Actions 也不提供 API key。
+
+這次沒有更動模型、分段或混合檢索權重。新增指標不代表檢索準確率已提高；調整檢索設定後，仍應以同一份合法取得的資料和固定考題重跑比較。

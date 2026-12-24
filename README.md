@@ -58,7 +58,7 @@ python -m nursing_rag.review examples/drafts/draft_bad.txt  # 逐段評語（只
 macOS（Apple Silicon）、Python 3.12、poppler（pdftotext）、OpenRouter API。Windows 沒有測過。掃描檔 OCR 要另外 `pip install ocrmac`（只有 Mac 能用，選裝）。
 
 ```bash
-pytest -q        # 沒設金鑰時跑 22 個離線測試；設了金鑰會多跑 6 個（花費約 0.07 美元，大部分是逐段評語）
+pytest -q        # 未設金鑰時只跑離線測試；付費 API 測試自動跳過
 ```
 
 ## 授權
