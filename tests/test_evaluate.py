@@ -1,6 +1,9 @@
 """Offline evaluation: no private documents, embeddings, or paid API calls."""
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
+import os
+import subprocess
+import sys
 
 import pytest
 from nursing_rag.evaluate import evaluate
@@ -99,3 +102,11 @@ def test_invalid_rerank_pool_is_rejected_before_paid_work():
     with patch('nursing_rag.search.rewrite_query') as rewrite:
         with pytest.raises(ValueError):idx.search('sample',pool=0,rerank_model='test-model')
         rewrite.assert_not_called()
+
+
+@pytest.mark.parametrize('args,message',[(['  '],'請先輸入搜尋內容'),(['sample','--top','0'],'--top 必須大於 0'),(['sample','--top','-1'],'--top 必須大於 0')])
+def test_search_cli_rejects_invalid_input_before_loading_index(tmp_path,args,message):
+    env=dict(os.environ,OPENROUTER_API_KEY='',NURSING_RAG_DIR=str(tmp_path/'missing-index'))
+    result=subprocess.run([sys.executable,'-m','nursing_rag.search',*args],env=env,capture_output=True,text=True)
+    assert result.returncode==2 and message in result.stderr
+    assert 'Traceback' not in result.stderr and 'OPENROUTER_API_KEY' not in result.stderr

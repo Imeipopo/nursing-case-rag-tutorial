@@ -208,11 +208,16 @@ if __name__ == "__main__":
     ap.add_argument("--no-rewrite", action="store_true", help="不改寫問題（少約 1.5 秒）")
     ap.add_argument("--no-rerank", action="store_true", help="不精排（少約 1 秒）")
     a = ap.parse_args()
-    query = a.query
-    if REWRITE_MODEL and not a.no_rewrite:
+    query = a.query.strip()
+    if not query:
+        ap.error("請先輸入搜尋內容")
+    if a.top <= 0:
+        ap.error("--top 必須大於 0")
+    idx = Index()
+    if idx.chunks and REWRITE_MODEL and not a.no_rewrite:
         better = rewrite_query(query)
         print(f"改寫成：{better}\n（模型有時會加油添醋，例如多出原句沒有的分期；覺得跑偏就加 --no-rewrite）\n")
         query += "\n" + better
-    hits = Index().search(query, a.top, rewrite=None, rerank_model=None if a.no_rerank else RERANK_MODEL)
+    hits = idx.search(query, a.top, rewrite=None, rerank_model=None if a.no_rerank else RERANK_MODEL)
     for n, h in enumerate(hits, 1):
         print(f"{n}. {h}")
